@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkçe Sahası</title>
+<meta name="claude:search" content="Türkçe Sahası: sınıfta iki takımla oynanan 3D beyzbol temalı yazım kuralları yarışması. Soruyu hızlı doğru bilen vurucu uzağa vurur, yanlış cevap out olur. Gerçekçi oyuncu animasyonları, stadyum, seyirci ve skor tabelası var. Yazım yanlışı quiz oyunu, LGS Türkçe hazırlık.">
+<meta name="description" content="Sınıfta iki takım halinde oynanan beyzbol temalı yazım yanlışı yarışması. Vurucu takım soruyu ne kadar hızlı doğru cevaplarsa vuruşu o kadar uzağa gider ve puanı artar; yanlış cevap out olur. 3D sahalı, scoreboard görünümlü bir oyun. 8. sınıf Türkçe yazım kuralları, LGS hazırlık, kelime oyunu, quiz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Düzen: tek sütunlu üst skor tabelası, altında saha ve soru paneli yan yana; dar ekranda alt alta. */
+:root{
+  --bg:#e8f0e2; --bg2:#d9e6d0; --surface:#fffefa; --ink:#13241a; --muted:#51675a; --line:#c9d8c2;
+  --grass:#2e7d46; --grass-2:#379150; --foul:#256a3b; --clay:#c88a4d; --chalk:#fbfaf4;
+  --stands:#6f8a78; --fence:#17402a;
+  --a:#d23a2f; --b:#1f5fd0; --on-a:#ffffff; --on-b:#ffffff;
+  --good:#17894a; --good-bg:#dcf3e3; --bad:#c0392b; --bad-bg:#fde7d9;
+  --accent:#f2b705; --on-accent:#1a1405;
+  --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1710; --bg2:#102017; --surface:#152a1d; --ink:#e9f3e5; --muted:#9db3a3; --line:#254632;
+    --grass:#1d5a33; --grass-2:#236b3d; --foul:#154a28; --clay:#8e5f33; --chalk:#e8efe4;
+    --stands:#2b4436; --fence:#08190f;
+    --a:#ff6a5c; --b:#6a9bff; --on-a:#1b0a08; --on-b:#0a1330;
+    --good:#4cd488; --good-bg:#12382a; --bad:#ff8a7a; --bad-bg:#3a2417;
+    --accent:#ffd04d; --on-accent:#1a1405; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1710; --bg2:#102017; --surface:#152a1d; --ink:#e9f3e5; --muted:#9db3a3; --line:#254632;
+  --grass:#1d5a33; --grass-2:#236b3d; --foul:#154a28; --clay:#8e5f33; --chalk:#e8efe4;
+  --stands:#2b4436; --fence:#08190f;
+  --a:#ff6a5c; --b:#6a9bff; --on-a:#1b0a08; --on-b:#0a1330;
+  --good:#4cd488; --good-bg:#12382a; --bad:#ff8a7a; --bad-bg:#3a2417;
+  --accent:#ffd04d; --on-accent:#1a1405; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{
+  margin:0;
+  background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.45;
+  padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1120px;margin-inline:auto}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Düğmeler */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font:800 1.35rem/1 var(--display);text-transform:uppercase;letter-spacing:.07em;
+  padding:16px 28px;border-radius:14px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(0);box-shadow:none}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--on-accent)}
+.btn.primary:hover{box-shadow:0 4px 0 var(--on-accent)}
+.btn.small{font-size:1rem;padding:10px 16px;border-radius:12px}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.btn.ghost:hover{box-shadow:none;border-color:var(--ink);color:var(--ink)}
+
+/* Açılış */
+.hero{
+  position:relative;overflow:hidden;border-radius:24px;padding:36px clamp(18px,4vw,44px);
+  background:linear-gradient(180deg,var(--grass-2) 0 50%,var(--grass) 50% 100%);color:#fff;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;
+}
+.hero::after{
+  content:"";position:absolute;right:-60px;bottom:-130px;width:360px;height:360px;
+  border:4px solid rgba(255,255,255,.35);transform:rotate(45deg);border-radius:18px;pointer-events:none;
+}
+.hero .eyebrow{font:800 .85rem var(--body);letter-spacing:.18em;text-transform:uppercase;opacity:.9}
+.hero h1{font:800 clamp(3rem,10vw,6rem)/.9 var(--display);text-transform:uppercase;letter-spacing:.01em;margin-block:8px 12px;text-wrap:balance}
+.hero p{max-width:34ch;font-weight:700;font-size:1.1rem}
+.hero svg{width:clamp(96px,18vw,170px);height:auto;position:relative;z-index:1;filter:drop-shadow(0 8px 0 rgba(0,0,0,.18))}
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:22px}
+.card h2{font:800 1.6rem/1 var(--display);text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px}
+.field-row{display:grid;gap:6px;margin-bottom:14px}
+.field-row label{font:800 .75rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field-row input,.field-row select{
+  font:800 1.2rem var(--body);padding:12px 14px;border-radius:12px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);width:100%;min-width:0;
+}
+.teamline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end}
+.swatch{width:44px;height:48px;border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rules ol{margin:0 0 14px;padding-left:1.2rem;display:grid;gap:8px;font-weight:700}
+.pts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--bg);font-weight:800}
+.pts b{font:800 1.5rem/1 var(--display);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:4px 12px}
+.pts small{display:block;color:var(--muted);font-weight:700;font-size:.8rem}
+.start-row{margin-top:18px}
+
+/* Skor tabelası */
+.scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.team{
+  --tc:var(--a);--on:var(--on-a);
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;
+  background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 18px;overflow:hidden;
+  transition:border-color .2s, box-shadow .2s;
+}
+.team[data-side="b"]{--tc:var(--b);--on:var(--on-b)}
+.team::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--tc)}
+.team.batting{border-color:var(--tc);box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 22%,transparent)}
+.team .nm{font:800 1.5rem/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere;padding-left:6px}
+.team .role{grid-column:1;font:800 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-left:6px}
+.team.batting .role{color:var(--tc)}
+.team .score{grid-column:2;grid-row:1 / span 2;font:800 3.6rem/1 var(--display);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.score.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.35)}}
+.mid{
+  display:grid;gap:6px;justify-items:center;align-content:center;padding:10px 18px;border-radius:18px;
+  background:var(--ink);color:var(--surface);min-width:130px;
+}
+.mid .inn{font:800 1.5rem/1 var(--display);text-transform:uppercase;letter-spacing:.06em}
+.mid .sub{font:700 .78rem var(--body);opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.outs{display:flex;gap:6px}
+.outs i{width:14px;height:14px;border-radius:50%;border:2px solid var(--surface);opacity:.9}
+.outs i.on{background:var(--accent);border-color:var(--accent)}
+
+/* Sahne */
+.stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.field{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);background:var(--foul)}
+.field{aspect-ratio:4/3}
+.field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-weight:800;color:#fff}
+.pop{
+  position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0;
+  font:800 clamp(2.2rem,8vw,4rem)/1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 18px rgba(0,0,0,.35);
+}
+.pop small{display:block;font:800 1.2rem var(--display);letter-spacing:.12em;color:var(--accent)}
+
+/* Soru paneli */
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px;align-content:start;min-height:420px}
+.eyebrow2{font:800 .75rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.big{font:800 clamp(1.8rem,4vw,2.6rem)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+.matchup{display:grid;gap:8px}
+.matchup div{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--bg);font-weight:800}
+.matchup i{width:12px;height:12px;border-radius:50%;flex:none}
+.matchup span{margin-left:auto;font:800 .72rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note{padding:10px 14px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800}
+.stem{font:800 1.3rem/1.25 var(--body);text-wrap:balance}
+.timer{position:relative;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.timer i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:99px;background:var(--grass-2)}
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.zone{padding:6px 4px;border-radius:10px;background:var(--bg);font:800 .95rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);transition:background .15s}
+.zone.act{background:var(--accent);color:var(--on-accent)}
+.options{display:grid;gap:10px}
+.opt{
+  display:grid;grid-template-columns:2.3rem minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;
+  padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);
+  font:700 1.12rem/1.35 var(--body);color:var(--ink);transition:transform .1s, border-color .1s;
+}
+.opt .k{display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--ink);color:var(--surface);font:800 1.1rem var(--display)}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt .mk{font:800 .8rem var(--body);letter-spacing:.08em;text-transform:uppercase}
+.opt.right .mk{color:var(--good)}.opt.wrong .mk{color:var(--bad)}
+.opt.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.result{padding:14px 16px;border-radius:14px;display:grid;gap:4px}
+.result.ok{background:var(--good-bg)}.result.no{background:var(--bad-bg)}
+.result h3{font:800 1.7rem/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.result.ok h3{color:var(--good)}.result.no h3{color:var(--bad)}
+.result p{font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px;align-items:center}
+.tools span{color:var(--muted);font-weight:700;font-size:.9rem}
+
+/* Final */
+.end{position:relative;overflow:hidden;text-align:center;padding:36px clamp(16px,4vw,40px)}
+.end h2{font:800 clamp(2.6rem,9vw,5rem)/.95 var(--display);text-transform:uppercase;text-wrap:balance;margin-block:6px 16px}
+.final{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:20px;text-align:left}
+.final .fc{--tc:var(--a);border:2px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--bg);position:relative;overflow:hidden}
+.final .fc[data-side="b"]{--tc:var(--b)}
+.final .fc::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--tc)}
+.final .fc.win{border-color:var(--tc);background:var(--surface)}
+.final .nm{font:800 1.4rem/1.1 var(--display);text-transform:uppercase;padding-left:6px;overflow-wrap:anywhere}
+.final .sc{font:800 3.6rem/1 var(--display);padding-left:6px;font-variant-numeric:tabular-nums}
+.final dl{margin:8px 0 0 6px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-weight:700;font-size:.95rem}
+.final dt{color:var(--muted)}.final dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.end .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:.9}}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .hero svg{display:none}
+  .setup-grid,.stage{grid-template-columns:minmax(0,1fr)}
+  .scoreboard{grid-template-columns:1fr 1fr;grid-template-areas:"mid mid" "a b"}
+  .scoreboard .mid{grid-area:mid;grid-auto-flow:column;justify-content:center;gap:16px;padding:8px 14px}
+  .scoreboard .team[data-side="a"]{grid-area:a}.scoreboard .team[data-side="b"]{grid-area:b}
+  .team{padding:10px 12px}
+  .team .nm{font-size:1.15rem}.team .score{font-size:2.6rem}
+  .panel{min-height:0;padding:16px}
+}
+@media (max-width:480px){
+  .two,.final{grid-template-columns:1fr}
+  .team{grid-template-columns:minmax(0,1fr)}
+  .team .score{grid-column:1;grid-row:auto;text-align:left}
+  .scoreboard{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .confetti{display:none}
+}
+</style>
+
+</head>
+<body>
+<div class="wrap" lang="tr">
+
+  <!-- AÇILIŞ -->
+  <section id="setup">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">8. sınıf Türkçe · Yazım kuralları</div>
+        <h1>Türkçe<br>Sahası</h1>
+        <p>Doğru yazımı ne kadar hızlı bulursan vuruşun o kadar uzağa gider.</p>
+      </div>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" fill="#fffefa"/>
+        <path d="M22 24c14 10 20 24 20 36s-6 26-20 36" fill="none" stroke="#d23a2f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M98 24c-14 10-20 24-20 36s6 26 20 36" fill="none" stroke="#d23a2f" stroke-width="4" stroke-linecap="round"/>
+        <g stroke="#d23a2f" stroke-width="3" stroke-linecap="round">
+          <path d="M26 34l9 3M29 46l10 2M30 60h10M29 74l10-2M26 86l9-3"/>
+          <path d="M94 34l-9 3M91 46l-10 2M90 60H80M91 74l-10-2M94 86l-9-3"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="setup-grid">
+      <div class="card">
+        <h2>Takımlar</h2>
+        <div class="teamline field-row">
+          <div class="swatch" style="background:var(--a)" aria-hidden="true"></div>
+          <div><label for="nameA">1. takım</label><input id="nameA" type="text" maxlength="22" value="Kırmızı Kartallar" autocomplete="off"></div>
+        </div>
+        <div class="teamline field-row">
+          <div class="swatch" style="background:var(--b)" aria-hidden="true"></div>
+          <div><label for="nameB">2. takım</label><input id="nameB" type="text" maxlength="22" value="Mavi Şahinler" autocomplete="off"></div>
+        </div>
+        <div class="two">
+          <div class="field-row"><label for="innings">İnning sayısı</label>
+            <select id="innings"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+          <div class="field-row"><label for="secs">Soru süresi</label>
+            <select id="secs"><option value="10">10 saniye</option><option value="15" selected>15 saniye</option><option value="20">20 saniye</option><option value="30">30 saniye</option></select></div>
+        </div>
+        <div class="start-row"><button class="btn primary" id="startBtn" type="button">Oyunu başlat</button></div>
+      </div>
+
+      <div class="card rules">
+        <h2>Nasıl oynanır</h2>
+        <ol>
+          <li>Vurucu takım bir oyuncusunu seçer. Atıcı takım soruyu “fırlatır”.</li>
+          <li>Vurucu, doğru seçeneği ne kadar çabuk işaretlerse vuruş o kadar güçlü olur.</li>
+          <li>Yanlış cevap ya da biten süre, topa vuramamak demektir. Sıra hemen karşı takıma geçer ve atıcı takım 1 savunma puanı kazanır.</li>
+          <li>Vurucu 6 atışı da doğru bilirse de taraflar değişir. En çok puanı toplayan takım kazanır.</li>
+        </ol>
+        <ul class="pts">
+          <li><span>Sürenin ilk çeyreği<small>Topu tribüne gönderir</small></span><b>4</b></li>
+          <li><span>İkinci çeyrek<small>Üçlü</small></span><b>3</b></li>
+          <li><span>Üçüncü çeyrek<small>İkili</small></span><b>2</b></li>
+          <li><span>Son çeyrek<small>Tek</small></span><b>1</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- OYUN -->
+  <section id="game" hidden>
+    <div class="scoreboard">
+      <div class="team" data-side="a" id="teamA">
+        <div class="nm" id="nmA"></div><div class="score" id="scA">0</div><div class="role" id="rlA"></div>
+      </div>
+      <div class="mid">
+        <div class="inn" id="innTxt"></div>
+        <div class="sub" id="pitchTxt"></div>
+        <div class="outs" id="outs" role="img" aria-label="Out: vuramazsa sıra değişir"><i></i></div>
+      </div>
+      <div class="team" data-side="b" id="teamB">
+        <div class="nm" id="nmB"></div><div class="score" id="scB">0</div><div class="role" id="rlB"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="field" id="field" data-bat="a">
+        <div class="pop" id="pop" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel" id="panel"></div>
+    </div>
+
+    <div class="tools">
+      <span>Kısayollar: A B C D ya da 1 2 3 4 · Enter ile devam</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn small ghost" id="muteBtn" type="button">Ses: açık</button>
+        <button class="btn small ghost" id="quitBtn" type="button">Oyunu bitir</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FİNAL -->
+  <section id="end" hidden>
+    <div class="card end">
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="eyebrow2" id="endEyebrow">Maç bitti</div>
+      <h2 id="endTitle"></h2>
+      <div class="final" id="finalCards"></div>
+      <div class="row">
+        <button class="btn primary" id="againBtn" type="button">Tekrar oyna</button>
+        <button class="btn" id="menuBtn" type="button">Ayarlara dön</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+/* Soru bankası. t:"d" => "Hangisi doğru yazılmıştır?" (o[0] doğru).
+   t:"y" => "Hangisinde yazım yanlışı vardır?" (o[0] yanlış olan). n: kural notu. */
+const QUESTIONS = [
+  {t:"d",o:["yanlış","yalnış","yanlis","yanliş"],n:"Doğrusu “yanlış”."},
+  {t:"d",o:["herkes","herkez","her kes","herkeş"],n:"“Herkes” bitişik yazılır."},
+  {t:"d",o:["yalnız","yanlız","yalınız","yalnıs"],n:"Doğrusu “yalnız”."},
+  {t:"d",o:["orijinal","orjinal","oriyinal","orijnal"],n:"Doğrusu “orijinal”."},
+  {t:"d",o:["şoför","şöför","şofor","şofer"],n:"Doğrusu “şoför”."},
+  {t:"d",o:["kırtasiye","kırdasiye","kırtasiyye","kırtasiya"],n:"Doğrusu “kırtasiye”."},
+  {t:"d",o:["mühendis","muhendis","mühedis","mühendiş"],n:"Doğrusu “mühendis”."},
+  {t:"d",o:["sürpriz","süpriz","sürpiz","sürpris"],n:"Doğrusu “sürpriz”."},
+  {t:"d",o:["egzersiz","ekzersiz","egzerziz","egsersiz"],n:"Doğrusu “egzersiz”."},
+  {t:"d",o:["pantolon","pantalon","pantelon","pantolun"],n:"Doğrusu “pantolon”."},
+  {t:"d",o:["kuaför","kuafor","kuafer","kuvaför"],n:"Doğrusu “kuaför”."},
+  {t:"d",o:["bilgisayar","bilgisiyar","bilgisayr","bilgesayar"],n:"Doğrusu “bilgisayar”."},
+  {t:"d",o:["yetişkin","yetişgin","yetiskin","yetişkim"],n:"Doğrusu “yetişkin”."},
+  {t:"d",o:["inşaat","inşat","inşaad","inşaaat"],n:"Doğrusu “inşaat”."},
+  {t:"d",o:["hastane","hasdane","hasthane","hastene"],n:"Doğrusu “hastane”."},
+  {t:"d",o:["mevsim","mevzim","mevşim","mewsim"],n:"Doğrusu “mevsim”."},
+  {t:"d",o:["şiddet","şidded","siddet","şiddett"],n:"Doğrusu “şiddet”."},
+  {t:"d",o:["yoğurt","yoğurd","yohurt","yoğrut"],n:"Doğrusu “yoğurt”."},
+  {t:"d",o:["ilkokul","ilk okul","ilkokol","ilgokul"],n:"“İlkokul” bitişik yazılır."},
+  {t:"d",o:["televizyon","televisyon","televijyon","televizyun"],n:"Doğrusu “televizyon”."},
+  {t:"d",o:["kuruyemiş","kuru yemiş","kurıyemiş","kuruyemis"],n:"“Kuruyemiş” bitişik yazılır."},
+  {t:"d",o:["bakkal","bakal","bakkel","bakkıl"],n:"Doğrusu “bakkal”."},
+  {t:"d",o:["ıspanak","ispanak","ıspannak","ıssanak"],n:"Doğrusu “ıspanak”."},
+  {t:"y",o:["Bugün sen da bizimle gel.","Bugün ben de sinemaya gideceğim.","Ali de Veli de toplantıya katıldı.","Sen de bu kitabı okumalısın."],n:"Bağlaç olan “de/da” ayrı yazılır ve ünlü uyumuna uyar: “sen de”."},
+  {t:"y",o:["Masa daki kitabı bana ver.","Duydum ki yarın tatil olacak.","Bahçedeki çiçekler açmış.","Dünkü toplantı çok uzun sürdü."],n:"İlgi eki “-ki” bitişik yazılır: “masadaki”. Bağlaç “ki” ayrı yazılır."},
+  {t:"y",o:["Sen gelecekmisin?","Bu kitabı okudun mu?","Hava soğuk mu olacak?","Sen de geliyor musun?"],n:"Soru eki “mi” her zaman ayrı yazılır: “gelecek misin?”"},
+  {t:"y",o:["Bu yol uzun değilmi?","Bu yol uzun değil mi?","Yarın okula gelecek misin?","Sen onu gördün mü?"],n:"Soru eki “mi” “değil” sözcüğünden ayrı yazılır."},
+  {t:"y",o:["Her kes yarın burada olacak.","Birçok öğrenci kütüphaneye gitti.","Hiçbir şey eskisi gibi değil.","Her şey yolunda gidiyor."],n:"“Herkes” bitişik yazılır. “Her şey” ise ayrı yazılır."},
+  {t:"y",o:["Ders çalışmanın yanısıra spor da yapıyor.","Ders çalışmanın yanı sıra spor da yapıyor.","Ya da sen gel ya da ben gideyim.","Bu konuda hiç kimse bir şey bilmiyor."],n:"“Yanı sıra” ayrı yazılır."},
+  {t:"y",o:["Dün ayşe ile ankara'ya gittik.","Ankara Türkiye'nin başkentidir.","Dün Ayşe ile Ankara'ya gittik.","Atatürk Orman Çiftliği çok büyük."],n:"Özel adlar büyük harfle başlar."},
+  {t:"y",o:["Türkiyenin başkenti Ankara'dır.","Ali'nin kitabı masada.","Atatürk'ün sözleri hep aklımda.","İstanbul'da hava yağışlı."],n:"Özel adlara gelen ekler kesme işaretiyle ayrılır: “Türkiye'nin”."},
+  {t:"y",o:["Sınıfta yirmibeş öğrenci var.","Sınıfta yirmi beş öğrenci var.","Üç yüz elli lira ödedim.","Cumhuriyet 1923'te ilan edildi."],n:"Yazıyla yazılan sayılar ayrı yazılır: “yirmi beş”."},
+  {t:"y",o:["Bu işi yanlız yapamazsın.","Yanlış cevabı sildim.","Yalnız bir şartım var.","Yarışmayı yalnızca o kazandı."],n:"Doğrusu “yalnız”."},
+  {t:"y",o:["Hiç bir zaman pes etme.","Hiçbiri gelmedi.","Hiç kimse bilmiyordu.","Hiçbir zaman pes etme."],n:"“Hiçbir” bitişik yazılır. “Hiç kimse” ise ayrı yazılır."},
+  {t:"y",o:["Her hangi bir sorun yok.","Herhangi bir sorun yok.","Her gün kitap okurum.","Hepimiz çok yorulduk."],n:"“Herhangi” bitişik yazılır."},
+  {t:"y",o:["Arkadaşım'la sinemaya gittik.","Kalemle yazdım.","Ayşe'yle okula gittim.","Annemle çarşıya çıktık."],n:"Cins isimlere gelen ekler kesme işaretiyle ayrılmaz: “arkadaşımla”."},
+  {t:"y",o:["Yürür ken müzik dinlerim.","Yürürken müzik dinlerim.","Ders çalışırken telefonu kapattım.","Çocukken çok yaramazdım."],n:"“-ken” eki ayrı yazılmaz, sözcüğe bitişir."},
+  {t:"y",o:["Hava güzelise pikniğe gideriz.","Hava güzel ise pikniğe gideriz.","Yarın yağmur yağarsa gelmem.","Sen gelirsen ben de gelirim."],n:"“İse” ayrı yazılır ya da “güzelse” biçiminde bitişik kullanılır."},
+  {t:"y",o:["tbmm'de önemli bir oturum yapıldı.","TBMM'de önemli bir oturum yapıldı.","TDK sözlüğünü kullandım.","Ankara'da toplantı vardı."],n:"Kurum kısaltmaları büyük harfle yazılır: “TBMM”."},
+  {t:"y",o:["Kitapı okudum.","Kitabı okudum.","Ağaca çıktım.","Yaprağı kopardı."],n:"Sert ünsüz yumuşar: kitap → kitabı."},
+  {t:"y",o:["Sınavta başarılı oldum.","Sınavda başarılı oldum.","Sınıfta oturuyorum.","Çantada kitap var."],n:"“Sınav” sözcüğü “v” ile biter: “sınavda”."},
+  {t:"y",o:["Bu konu hakında konuştuk.","Bu konu hakkında konuştuk.","Hakkımda ne düşünüyorsun?","Hakkında bilgi verdi."],n:"Doğrusu “hakkında”, çift k ile."},
+  {t:"y",o:["Gelmedi çünki hastaydı.","Gelmedi çünkü hastaydı.","Ancak zamanım yok.","Fakat çok yorgunum."],n:"Doğrusu “çünkü”."},
+  {t:"y",o:["Herşeyi anlattı.","Her şeyi anlattı.","Hiçbir şey söylemedi.","Bir şey sordu."],n:"“Her şey” ayrı yazılır."},
+  {t:"y",o:["Bir kaç kişi geldi.","Birkaç kişi geldi.","Birkaç gün sonra döndü.","Birçok kişi geldi."],n:"“Birkaç” ve “birçok” bitişik yazılır."},
+  {t:"y",o:["Pekçok kişi katıldı.","Pek çok kişi katıldı.","Çok güzel bir gündü.","Birçok kitap okudum."],n:"“Pek çok” ayrı yazılır."}
+];
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 3D saha v2: Three.js r128. Dışarıya Field3D.{setBat, clear, pitch, hit, out} açar. */
+const Field3D = (() => {
+  const host = document.getElementById("field");
+  const delay = ms => new Promise(r => setTimeout(r, ms));
+  let ok = typeof THREE !== "undefined", renderer, canvas;
+  if (ok) {
+    try {
+      canvas = document.createElement("canvas");
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", "3 boyutlu beyzbol sahası");
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    } catch (e) { ok = false; }
+  }
+  if (!ok) {
+    host.insertAdjacentHTML("afterbegin", '<div class="nogl">3D sahne bu cihazda açılamadı. Oyun yine de oynanabilir.</div>');
+    const nop = () => {};
+    return { setBat: nop, clear: nop, pitch: () => delay(520), hit: nop, out: nop };
+  }
+  host.insertBefore(canvas, host.firstChild);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888888";
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const eIn = u => u * u, eOut = u => 1 - (1 - u) * (1 - u);
+  const eIO = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const K = (u, a) => { if (u <= a[0][0]) return a[0][1]; for (let i = 1; i < a.length; i++) if (u <= a[i][0]) { const t = (u - a[i - 1][0]) / (a[i][0] - a[i - 1][0]); return lerp(a[i - 1][1], a[i][1], t * t * (3 - 2 * t)); } return a[a.length - 1][1]; };
+  const cv = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return c; };
+  const tx = (c, rep) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); t.anisotropy = 4; return t; };
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xdcecf5, 110, 300);
+  const camera = new THREE.PerspectiveCamera(50, 4 / 3, .5, 330);
+  const BASE_LOOK = V3(0, 2, -18), camLook = BASE_LOOK.clone(), desired = V3(0, 0, 0);
+  const BASE_POS = V3(0, 6, 13), cpos = BASE_POS.clone(), camPos = BASE_POS.clone();
+  let cfov = 50, shake = 0, follow = false, waiting = false, cheer = 0, PU = 0;
+  camera.position.copy(BASE_POS);
+
+  /* Gökyüzü: bulut, güneş ya da yıldız */
+  const skyC = cv(1024, 512, () => {}), sky = new THREE.CanvasTexture(skyC);
+  const drawSky = dark => {
+    const c = skyC.getContext("2d"), g = c.createLinearGradient(0, 0, 0, 256);
+    if (dark) { g.addColorStop(0, "#050c1c"); g.addColorStop(1, "#1b3350"); } else { g.addColorStop(0, "#3f86d8"); g.addColorStop(.7, "#9fd0f0"); g.addColorStop(1, "#dcecf5"); }
+    c.fillStyle = g; c.fillRect(0, 0, 1024, 256); c.fillStyle = dark ? "#1b3350" : "#dcecf5"; c.fillRect(0, 256, 1024, 256);
+    if (dark) {
+      for (let i = 0; i < 260; i++) { c.fillStyle = "rgba(255,255,255," + Math.random() * .8 + ")"; c.fillRect(Math.random() * 1024, Math.random() * 230, 1.5, 1.5); }
+      c.fillStyle = "#f3f1de"; c.beginPath(); c.arc(640, 70, 16, 0, 7); c.fill();
+    } else {
+      const s = c.createRadialGradient(520, 90, 2, 520, 90, 90);
+      s.addColorStop(0, "rgba(255,250,220,1)"); s.addColorStop(.25, "rgba(255,244,190,.6)"); s.addColorStop(1, "rgba(255,244,190,0)");
+      c.fillStyle = s; c.fillRect(400, 0, 240, 240);
+    }
+    for (let i = 0; i < 26; i++) {
+      const x = 300 + Math.random() * 500, y = 70 + Math.random() * 120, r = 30 + Math.random() * 50, q = c.createRadialGradient(x, y, 0, x, y, r);
+      q.addColorStop(0, dark ? "rgba(120,140,170,.18)" : "rgba(255,255,255,.55)"); q.addColorStop(1, "rgba(255,255,255,0)");
+      c.save(); c.translate(x, y); c.scale(2.2, .7); c.translate(-x, -y); c.fillStyle = q; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore();
+    }
+    sky.needsUpdate = true;
+  };
+  const skyM = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide, fog: false, depthWrite: false }));
+  skyM.renderOrder = -1; scene.add(skyM);
+
+  /* Işık */
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x5a7a5a, .8); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff2d8, .85); sun.position.set(-30, 55, 0); sun.target.position.set(0, 0, -18);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006;
+  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 140 });
+  sun.shadow.camera.updateProjectionMatrix(); scene.add(sun, sun.target);
+
+  const themed = [];
+  const mat = (v, o) => { const m = new THREE.MeshLambertMaterial(o || {}); themed.push([m, v]); return m; };
+  const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); o.receiveShadow = true; scene.add(o); return o; };
+  const flat = g => g.rotateX(-PI / 2);
+  const DS = THREE.DoubleSide;
+  const mFoul = mat("--foul"), mA = mat("--grass"), mB = mat("--grass-2"), mDirt = mat("--clay"),
+        mChalk = mat("--chalk"), mWall = mat("--fence", { side: DS }), mStands = mat("--stands"), mTop = mat("--accent", { side: DS });
+
+  /* Zemin: çim şeritleri, çim dokusu, toprak saha */
+  add(flat(new THREE.PlaneGeometry(600, 600)), mFoul, 0, 0, 0);
+  for (let r = 0, i = 0; r < 75; r += 9, i++)
+    add(flat(new THREE.RingGeometry(r, Math.min(r + 9, 75), 48, 1, PI / 4, PI / 2)), i % 2 ? mB : mA, 0, .03, 0);
+  add(flat(new THREE.CircleGeometry(22, 48)), mDirt, 0, .07, -17);
+  add(flat(new THREE.PlaneGeometry(12, 12)).rotateY(PI / 4), mA, 0, .11, -14.14);
+  const speck = tx(cv(256, 256, (c, w, h) => {
+    for (let i = 0; i < 2600; i++) {
+      c.strokeStyle = Math.random() < .5 ? "rgba(255,255,255,.2)" : "rgba(0,20,0,.2)"; c.lineWidth = 1 + Math.random();
+      const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (Math.random() - .5) * 3, y - 3 - Math.random() * 5); c.stroke();
+    }
+  }), 110);
+  add(flat(new THREE.PlaneGeometry(600, 600)), new THREE.MeshBasicMaterial({ map: speck, transparent: true, depthWrite: false }), 0, .12, 0);
+  [1, -1].forEach(s => { const L = add(new THREE.BoxGeometry(.3, .02, 75), mChalk, s * 26.5, .14, -26.5); L.rotation.y = s > 0 ? 3 * PI / 4 : -3 * PI / 4; });
+  const rectLine = (cx, cz, w, d) => [[cx, cz - d / 2, w, .12], [cx, cz + d / 2, w, .12], [cx - w / 2, cz, .12, d], [cx + w / 2, cz, .12, d]].forEach(([x, z, a, b]) => add(new THREE.BoxGeometry(a, .02, b), mChalk, x, .15, z));
+  rectLine(-2.1, 0, 1.9, 3.6); rectLine(2.1, 0, 1.9, 3.6);
+
+  /* Kaideler, ev plakası, atıcı tümseği */
+  const BP = [[14.14, -14.14], [0, -28.28], [-14.14, -14.14]];
+  const baseMats = [], baseOn = [false, false, false];
+  BP.forEach(p => { const m = new THREE.MeshLambertMaterial(); baseMats.push(m); const b = add(new THREE.BoxGeometry(1.5, .3, 1.5), m, p[0], .2, p[1]); b.rotation.y = PI / 4; b.castShadow = true; });
+  const paintBases = () => baseMats.forEach((m, i) => m.color.set(css(baseOn[i] ? "--accent" : "--chalk")));
+  const hs = new THREE.Shape();
+  hs.moveTo(-.9, .9); hs.lineTo(.9, .9); hs.lineTo(.9, 0); hs.lineTo(0, -.9); hs.lineTo(-.9, 0); hs.closePath();
+  add(flat(new THREE.ShapeGeometry(hs)), mChalk, 0, .16, 0);
+  add(new THREE.CylinderGeometry(3, 3.8, .4, 28), mDirt, 0, .2, -15);
+  add(new THREE.BoxGeometry(1.3, .06, .25), mChalk, 0, .43, -15);
+
+  /* Çit panosu, tribün, direkler */
+  const tc = document.createElement("canvas"); tc.width = 1024; tc.height = 128;
+  const tex = new THREE.CanvasTexture(tc); tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(-2, 1);
+  const drawBanner = () => {
+    const c = tc.getContext("2d");
+    c.fillStyle = css("--fence"); c.fillRect(0, 0, 1024, 128);
+    c.fillStyle = "#ffffff"; c.font = "800 70px 'Barlow Condensed', Impact, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("TÜRKÇE SAHASI", 512, 72);
+    c.fillStyle = css("--accent"); c.fillRect(0, 0, 1024, 10);
+    tex.needsUpdate = true;
+  };
+  drawBanner();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBanner);
+  add(new THREE.CylinderGeometry(75, 75, 3.2, 64, 1, true, 3 * PI / 4, PI / 2), new THREE.MeshLambertMaterial({ map: tex, side: DS }), 0, 1.6, 0);
+  add(new THREE.CylinderGeometry(75, 75, .3, 64, 1, true, 3 * PI / 4, PI / 2), mTop, 0, 3.3, 0);
+  for (let i = 0; i < 7; i++) {
+    const r = 78 + i * 3.4, y0 = i * 1.8;
+    add(new THREE.CylinderGeometry(r, r, 1.8, 64, 1, true, PI - 1.05, 2.1), mWall, 0, y0 + .9, 0);
+    add(flat(new THREE.RingGeometry(r, r + 3.4, 64, 1, PI / 2 - 1.05, 2.1)), mStands, 0, y0 + 1.8, 0);
+  }
+  [-1, 1].forEach(s => add(new THREE.CylinderGeometry(.25, .25, 16, 8), new THREE.MeshLambertMaterial({ color: 0xffd23a }), s * 53, 8, -53));
+
+  /* Işık kuleleri */
+  const panels = [], spots = [];
+  [-1, 1].forEach(s => {
+    add(new THREE.CylinderGeometry(.9, 1.5, 46, 8), new THREE.MeshLambertMaterial({ color: 0x7d8790 }), s * 78, 23, -78);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(16, 8, 1.2), new THREE.MeshBasicMaterial({ color: 0xcfd8dc })); p.position.set(s * 78, 47, -78); p.lookAt(0, 20, -10); scene.add(p); panels.push(p);
+    const sp = new THREE.SpotLight(0xfff0d0, 0, 400, .55, .5); sp.position.set(s * 78, 44, -78); sp.target.position.set(0, 0, -18); scene.add(sp, sp.target); spots.push(sp);
+  });
+
+  /* Seyirci: örnekli (instanced), tezahürat sırasında zıplar */
+  const NC = 1100, seat = [], M4 = new THREE.Matrix4();
+  const bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(.42, .5, 1.1, 6), new THREE.MeshLambertMaterial(), NC);
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.3, 6, 5), new THREE.MeshLambertMaterial(), NC);
+  {
+    const pal = ["#d23a2f", "#1f5fd0", "#f2b705", "#ffffff", "#2e7d46", "#e48fb0", "#7a4bc4"].map(c => new THREE.Color(c));
+    const sk = ["#e0ac84", "#c68a5f", "#8d5a3b", "#f1c9a5"].map(c => new THREE.Color(c));
+    for (let k = 0; k < NC; k++) {
+      const i = Math.floor(Math.random() * 7), r = 78 + i * 3.4 + .8 + Math.random() * 1.8, a = PI / 2 + (Math.random() * 2 - 1) * 1.0;
+      seat.push({ x: r * Math.cos(a), y: i * 1.8 + 2.35, z: -r * Math.sin(a), ph: Math.random() * 6.28 });
+      bodies.setColorAt(k, pal[k % pal.length]); heads.setColorAt(k, sk[k % 4]);
+    }
+    bodies.frustumCulled = heads.frustumCulled = false; scene.add(bodies, heads);
+  }
+  const crowdStep = t => {
+    for (let k = 0; k < NC; k++) {
+      const s = seat[k], j = Math.max(0, Math.sin(t * 9 + s.ph)) * (.05 + cheer * .9);
+      M4.makeTranslation(s.x, s.y + j, s.z); bodies.setMatrixAt(k, M4);
+      M4.makeTranslation(s.x, s.y + .85 + j, s.z); heads.setMatrixAt(k, M4);
+    }
+    bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
+  };
+
+  /* Parçacıklar: toz, kıvılcım, top izi */
+  const dot = new THREE.CanvasTexture(cv(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }));
+  function mkFx(n, size, additive, fade, grav) {
+    const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3).fill(-999), col = new Float32Array(n * 3);
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ size, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    p.frustumCulled = false; scene.add(p);
+    const vel = new Float32Array(n * 3), life = new Float32Array(n), ttl = new Float32Array(n), c0 = new Float32Array(n * 3); let head = 0;
+    return {
+      emit(x, y, z, cnt, spd, up, c, life0) {
+        for (let q = 0; q < cnt; q++) {
+          const i = head++ % n, a = Math.random() * 6.28, e = Math.random() * 2 - 1, s = spd * (.3 + Math.random() * .7), h = Math.sqrt(1 - e * e);
+          pos.set([x, y, z], i * 3); vel.set([Math.cos(a) * h * s, e * s * .6 + up, Math.sin(a) * h * s], i * 3);
+          life[i] = ttl[i] = life0 * (.6 + Math.random() * .4); c0.set([c.r, c.g, c.b], i * 3);
+        }
+      },
+      step(dt) {
+        for (let i = 0; i < n; i++) {
+          if (life[i] <= 0) continue; life[i] -= dt;
+          if (life[i] <= 0) { pos[i * 3 + 1] = -999; continue; }
+          vel[i * 3 + 1] -= grav * dt; for (let k = 0; k < 3; k++) pos[i * 3 + k] += vel[i * 3 + k] * dt;
+          const f = life[i] / ttl[i];
+          for (let k = 0; k < 3; k++) col[i * 3 + k] = lerp(fade[k], c0[i * 3 + k], f);
+        }
+        geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+      },
+      clear() { life.fill(0); pos.fill(-999); }
+    };
+  }
+  const fxDust = mkFx(220, 2.6, false, [.45, .6, .35], 4), fxSpark = mkFx(500, 1.1, true, [0, 0, 0], 14), fxTrail = mkFx(160, 1.3, true, [0, 0, 0], 0);
+  const C = h => new THREE.Color(h), cDirt = C("#b98a55"), cSpark = C("#ffe9a0"), cTrail = C("#fff6d0");
+
+  /* Oyuncu iskeleti: eklemli uzuvlar (+z yönünde uzar), kalça, omurga, kafa */
+  const rigs = [], batJerseys = [], fldJerseys = [];
+  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false });
+  const SM = c => new THREE.MeshStandardMaterial({ color: c, roughness: .75 });
+  function makeRig(list, o) {
+    o = o || {};
+    const g = new THREE.Group(), jersey = SM(o.jersey || 0xff0000), pants = SM(o.pants || 0xe9e7df), dark = SM(0x1a1a1a), leather = SM(0x7a4a24);
+    const skin = SM([0xe0ac84, 0xc68a5f, 0x8d5a3b, 0xf1c9a5][Math.random() * 4 | 0]);
+    if (list) list.push(jersey);
+    const mesh = (geo, m, x, y, z, par) => { const q = new THREE.Mesh(geo, m); q.castShadow = true; q.position.set(x || 0, y || 0, z || 0); (par || g).add(q); return q; };
+    const grp = (par, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); par.add(q); return q; };
+    const seg = (len, rEnd, rStart, m, par) => { const geo = new THREE.CylinderGeometry(rEnd, rStart, len, 8); geo.translate(0, len / 2, 0); geo.rotateX(PI / 2); return mesh(geo, m, 0, 0, 0, par); };
+    const hips = grp(g, 0, .98, 0); mesh(new THREE.CylinderGeometry(.3, .33, .3, 10), pants, 0, 0, 0, hips);
+    const sp = grp(hips, 0, .12, 0);
+    const chest = mesh(new THREE.CylinderGeometry(.42, .32, .68, 12), jersey, 0, .36, 0, sp); chest.scale.z = .72;
+    mesh(new THREE.SphereGeometry(.42, 12, 8), jersey, 0, .68, 0, sp).scale.set(1, .3, .72);
+    mesh(new THREE.CylinderGeometry(.09, .1, .16, 8), skin, 0, .78, 0, sp);
+    const hd = grp(sp, 0, .98, 0);
+    mesh(new THREE.SphereGeometry(.25, 16, 12), skin, 0, 0, 0, hd).scale.set(1, 1.1, 1.02);
+    [-.09, .09].forEach(x => mesh(new THREE.SphereGeometry(.03, 6, 6), dark, x, .03, .23, hd));
+    const capM = o.helmet ? SM(o.helmetColor || 0x222a35) : jersey;
+    mesh(new THREE.SphereGeometry(.275, 16, 8, 0, PI * 2, 0, PI / 2), capM, 0, .06, 0, hd);
+    mesh(new THREE.BoxGeometry(.4, .035, .3), capM, 0, .08, .3, hd);
+    if (o.helmet) mesh(new THREE.SphereGeometry(.1, 8, 6), capM, -.25, 0, 0, hd);
+    const arm = x => {
+      const sh = grp(sp, x, .64, 0); mesh(new THREE.SphereGeometry(.15, 8, 8), jersey, 0, 0, 0, sh);
+      seg(.38, .095, .12, jersey, sh); const el = grp(sh, 0, 0, .38); seg(.34, .075, .09, skin, el);
+      const gl = (o.glove && x < 0) ? mesh(new THREE.SphereGeometry(o.glove, 10, 8), leather, 0, 0, .4, el) : mesh(new THREE.SphereGeometry(.09, 8, 8), skin, 0, 0, .36, el);
+      return [sh, el];
+    };
+    const leg = x => {
+      const hp = grp(hips, x, -.02, 0); seg(.5, .12, .16, pants, hp); const kn = grp(hp, 0, 0, .5); seg(.48, .09, .12, pants, kn);
+      const ft = grp(kn, 0, 0, .48); mesh(new THREE.BoxGeometry(.2, .1, .4), dark, 0, -.02, .1, ft);
+      return [hp, kn];
+    };
+    const [aL, eL] = arm(-.44), [aR, eR] = arm(.44), [lL, kL] = leg(-.17), [lR, kR] = leg(.17);
+    mesh(new THREE.CircleGeometry(.65, 16).rotateX(-PI / 2), shadowMat, 0, .04, 0).castShadow = false;
+    scene.add(g);
+    const r = { g, hips, sp, hd, aL, eL, aR, eR, lL, kL, lR, kR, run: 0, ph: Math.random() * 6, s: Math.random() * 6, base: o.base, cp: null, home: null };
+    P(r, {}); rigs.push(r); return r;
+  }
+  function P(r, a) {
+    const d = { hy: .98, lean: 0, tw: 0, hd: 0, hw: 0, aL: .08, aR: .08, eL: .2, eR: .2, lL: 0, lR: 0, kL: .05, kR: .05, sx: .05 };
+    for (const k in a) d[k] = a[k];
+    r.hips.position.y = d.hy; r.sp.rotation.set(d.lean, d.tw, 0); r.hd.rotation.set(d.hd, d.hw, 0);
+    r.aL.rotation.set(PI / 2 - d.aL, -.12, 0); r.aR.rotation.set(PI / 2 - d.aR, .12, 0);
+    r.eL.rotation.set(-d.eL, 0, 0); r.eR.rotation.set(-d.eR, 0, 0);
+    r.lL.rotation.set(PI / 2 - d.lL, -d.sx, 0); r.lR.rotation.set(PI / 2 - d.lR, d.sx, 0);
+    r.kL.rotation.set(d.kL, 0, 0); r.kR.rotation.set(d.kR, 0, 0);
+  }
+  const runPose = (ph, k) => { const s = Math.sin(ph), c = Math.cos(ph); return { hy: .98 - .07 * k + Math.abs(s) * .07 * k, lean: .28 * k, tw: s * .3 * k, lL: s * k, lR: -s * k, kL: Math.max(0, c) * 1.5 * k + .1, kR: Math.max(0, -c) * 1.5 * k + .1, aL: -s * .9 * k, aR: s * .9 * k, eL: 1.2 * k + .2, eR: 1.2 * k + .2 }; };
+  const READY = { hy: .8, lean: .5, aL: .6, aR: .6, eL: .5, eR: .5, lL: .6, lR: .6, kL: 1.1, kR: 1.1, sx: .18 };
+  const CROUCH = { hy: .52, lean: .2, lL: 1.35, lR: 1.35, kL: 2.0, kR: 2.0, aL: .9, aR: .6, eL: .7, eR: .7, sx: .3 };
+  const _a = V3(0, 0, 0);
+  function ik(r, sh, el, T, l1, l2) {
+    sh.getWorldPosition(_a);
+    const d = Math.min(_a.distanceTo(T) / r.g.scale.x, l1 + l2 - .02), cl = v => Math.max(-1, Math.min(1, v));
+    const al = Math.acos(cl((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))), E = Math.acos(cl((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2)));
+    sh.rotation.set(0, 0, 0); sh.lookAt(T); sh.rotateX(al); el.rotation.set(-(PI - E), 0, 0);
+  }
+
+  /* Oyuncular */
+  [[16, 0, -11], [6, 0, -24], [-6, 0, -24], [-16, 0, -11], [-30, 0, -47], [0, 0, -58], [30, 0, -47]].forEach(([x, y, z], i) => {
+    const p = makeRig(fldJerseys, { glove: .17, base: i < 4 ? READY : null }); p.g.scale.setScalar(i < 4 ? 1.35 : 1.7); p.g.position.set(x, y, z);
+    p.face = Math.atan2(-x, -z); p.g.rotation.y = p.face; p.home = V3(x, y, z); p.fld = true;
+  });
+  const fielders = rigs.slice();
+  const pitcher = makeRig(fldJerseys, { glove: .17 }); pitcher.g.scale.setScalar(1.35); pitcher.g.position.set(0, .4, -15);
+  const catcher = makeRig(fldJerseys, { glove: .26, helmet: true, base: CROUCH }); catcher.g.scale.setScalar(1.35); catcher.g.position.set(0, 0, 2.6); catcher.g.rotation.y = PI;
+  const umpire = makeRig(null, { jersey: 0x1d232b, pants: 0x4b5560, helmet: true, base: { hy: .8, lean: .35, lL: .4, lR: .4, kL: .8, kR: .8, aL: .3, aR: .3 } }); umpire.g.scale.setScalar(1.35); umpire.g.position.set(0, 0, 4.4); umpire.g.rotation.y = PI;
+  const batter = makeRig(batJerseys, { helmet: true, helmetColor: 0x222a35 }); batter.g.scale.setScalar(1.4); batter.g.position.set(-2.0, 0, .1);
+  const runner = makeRig(batJerseys, { helmet: true, helmetColor: 0x222a35 }); runner.g.scale.setScalar(1.4); runner.g.visible = false;
+  const B = { th: -1.2, tz: 1, yaw: PI / 2, tw: -.45, held: true, swung: false, slump: 0 };
+  batter.cp = t => ({ hy: .86, lean: .28 + B.slump * .4, tw: B.tw, hd: .12 + B.slump * .55, hw: 1.05 - B.slump * .9, lL: .45, lR: .45, kL: .85, kR: .85, sx: .2, aL: .1, aR: .1 });
+  const pitchPose = u => ({
+    hy: K(u, [[0, .98], [.4, .95], [.75, .84], [1.2, .9]]), lean: K(u, [[0, 0], [.4, -.25], [.8, .55], [1.2, .3]]), tw: K(u, [[0, 0], [.4, .6], [.8, -.5], [1.2, -.2]]),
+    lL: K(u, [[0, 0], [.35, 1.5], [.75, .15], [1.2, .1]]), kL: K(u, [[0, .1], [.35, 1.7], [.75, .5], [1.2, .3]]), lR: K(u, [[0, 0], [.75, -.3], [1.2, 0]]), kR: K(u, [[0, .1], [.75, .6], [1.2, .2]]),
+    aR: K(u, [[0, 0], [.45, -2.4], [.75, -4.43], [1.2, -5.7]]), eR: K(u, [[0, .15], [.45, 1.5], [.7, .4], [1.2, .3]]), aL: K(u, [[0, .1], [.4, .95], [.75, .2], [1.2, .1]]), eL: K(u, [[0, .3], [.4, 1.2], [1.2, .3]])
+  });
+  pitcher.cp = () => pitchPose(PU);
+  const batMat = new THREE.MeshStandardMaterial({ color: 0xc9a06a, roughness: .55 });
+  const bat = new THREE.Group(); { const m = new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, 2.2, 10).rotateZ(PI / 2), batMat); m.position.x = .75; m.castShadow = true; bat.add(m); } scene.add(bat);
+
+  /* Top */
+  const ballTex = new THREE.CanvasTexture(cv(256, 128, (c, w, h) => {
+    c.fillStyle = "#f4f1e8"; c.fillRect(0, 0, w, h); c.strokeStyle = "#b3261e"; c.lineWidth = 2;
+    [.2, .7].forEach(u => { for (let y = 0; y < h; y += 5) { const x = u * w + Math.sin(y / h * PI * 4) * 14; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 4, y + 3); c.stroke(); } });
+  }));
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(.45, 24, 16), new THREE.MeshStandardMaterial({ map: ballTex, roughness: .45, emissive: 0x2a2a2a }));
+  ball.visible = false; ball.castShadow = true; scene.add(ball);
+  const bs = new THREE.Mesh(flat(new THREE.CircleGeometry(.5, 16)), shadowMat); bs.visible = false; scene.add(bs);
+  const HOLD = V3(0, 1.25, -.6);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .85, 40), new THREE.MeshBasicMaterial({ color: 0xf2b705, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.visible = false; scene.add(ring);
+
+  /* Tween motoru */
+  const tw = []; let gen = 0;
+  const tween = (ms, fn, ease) => new Promise(res => { tw.push({ t0: performance.now(), ms, fn, ease: ease || (u => u), res }); });
+  const runTw = now => {
+    for (let i = tw.length - 1; i >= 0; i--) {
+      const a = tw[i], u = Math.max(0, Math.min(1, (now - a.t0) / a.ms));
+      a.fn(a.ease(u));
+      if (u >= 1) { tw.splice(i, 1); a.res(); }
+    }
+  };
+  const turn = (r, to, k) => { let d = to - r.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.g.rotation.y += d * k; };
+
+  function swing(ms) {
+    B.swung = true;
+    return tween(ms, u => {
+      B.th = lerp(-1.2, 1.5, u); B.tz = lerp(1, .15, Math.min(1, u * 1.6));
+      B.tw = lerp(-.45, .85, eIO(Math.min(1, u * 1.2))); B.yaw = PI / 2 + .8 * eIO(Math.max(0, u - .1) / .9);
+    }, eIO);
+  }
+  function dropBat() {
+    B.held = false; const p0 = bat.position.clone(), r0 = bat.rotation.clone(), g = gen;
+    tween(520, u => {
+      bat.position.set(p0.x + .9 * eOut(u), lerp(p0.y, .14, eIn(u)) + Math.abs(Math.sin(u * PI * 2)) * .5 * (1 - u), p0.z - .6 * eOut(u));
+      bat.rotation.set(0, r0.y + 1.2 * u, lerp(r0.z, 0, u));
+    }).then(() => { if (g === gen) fxDust.emit(bat.position.x, .2, bat.position.z, 6, 2, 1, cDirt, .8); });
+  }
+
+  function pitch() {
+    const g = gen; waiting = false; cfov = 42; cpos.set(0, 5.2, 10.5);
+    tween(760, u => { PU = u * 1.2; });
+    return tween(460, () => {}).then(() => {
+      if (g !== gen) return;
+      ball.visible = true; ball.position.set(0, 2.4, -14.6); follow = false;
+      return tween(520, u => ball.position.set(0, lerp(2.4, HOLD.y, u) + Math.sin(u * PI) * .3, lerp(-14.6, HOLD.z, u)), eIn);
+    }).then(() => { if (g === gen && ball.visible) { waiting = true; shake = .12; cfov = 38; fxDust.emit(0, .5, -15, 6, 1.5, 1, cDirt, .8); } });
+  }
+
+  const RUN = [[-2, .1], [14.14, -14.14], [0, -28.28], [-14.14, -14.14], [0, 0]];
+  function hit(pts) {
+    const g = gen, start = ball.position.clone();
+    const ms = [0, 900, 1250, 1500, 1900][pts], peak = [0, 6, 14, 20, 34][pts];
+    let t;
+    if (pts === 1) t = V3(9, .3, -32); else if (pts === 2) t = V3(38, .3, -50); else if (pts === 3) t = V3(-36, .3, -62);
+    else { const r = 88 + Math.random() * 6, i = Math.floor((r - 78) / 3.4); t = V3((Math.random() * 2 - 1) * 20, i * 1.8 + 2.1, -r); }
+    waiting = false; swing(260).then(() => { if (g === gen) dropBat(); });
+    tween(130, () => {}).then(() => {
+      if (g !== gen) return;
+      follow = true; shake = .55; cheer = pts === 4 ? 1 : .35 + pts * .15;
+      fxSpark.emit(start.x, start.y, start.z, 40, 9, 2, cSpark, .45);
+      cpos.set(0, pts === 4 ? 9 : 6.5, pts === 4 ? 19 : 14.5); cfov = pts === 4 ? 56 : 48;
+      tween(ms, u => { ball.position.set(lerp(start.x, t.x, u), lerp(start.y, t.y, u) + peak * 4 * u * (1 - u), lerp(start.z, t.z, u)); }).then(() => {
+        if (g !== gen) return;
+        if (pts === 4) { [-1, 1].forEach(s => { const c = new THREE.Color().setHSL(Math.random(), 1, .6); fxSpark.emit(s * 22, 32, -90, 120, 16, 4, c, 1.6); }); return; }
+        fxDust.emit(t.x, .4, t.z, 14, 3, 1.5, cDirt, .9);
+        const dx = t.x - start.x, dz = t.z - start.z, d = Math.hypot(dx, dz) || 1;
+        tween(420, u => ball.position.set(t.x + dx / d * 4 * eOut(u), .45 + Math.abs(Math.sin(u * PI * 2)) * .9 * (1 - u), t.z + dz / d * 4 * eOut(u)));
+      });
+      /* Savunma: en yakın oyuncu koşar, diğerleri topa döner ve adım atar */
+      if (pts < 4) {
+        let best = fielders[0], bd = 1e9;
+        fielders.forEach(f => { const d = Math.hypot(f.home.x - t.x, f.home.z - t.z); if (d < bd) { bd = d; best = f; } });
+        fielders.forEach(f => {
+          const yaw = Math.atan2(t.x - f.g.position.x, t.z - f.g.position.z), isB = f === best, sx = f.g.position.x, sz = f.g.position.z, k = isB ? .85 : .08;
+          f.run = isB ? 1 : .5;
+          tween(isB ? ms : 650, u => { f.g.position.set(lerp(sx, lerp(f.home.x, t.x, k), eOut(u)), 0, lerp(sz, lerp(f.home.z, t.z, k), eOut(u))); turn(f, yaw, .25); }).then(() => {
+            if (g !== gen) return; f.run = 0;
+            if (isB) f.cp = () => ({ hy: .85, lean: .2, aL: 2.2, aR: 2.0, eL: .3, eR: .3, kL: .5, kR: .5, lL: .3, lR: .3, hd: -.3 });
+          });
+        });
+      }
+      /* Vurucu koşucuya dönüşür */
+      tween(130, () => {}).then(() => {
+      if (g !== gen) return;
+      batter.g.visible = false; runner.g.visible = true; runner.g.position.set(-2, 0, .1);
+      tween(ms * 1.1, u => {
+        const s = u * pts, i = Math.min(pts - 1, Math.floor(s)), f = s - i, a = RUN[i], b = RUN[i + 1];
+        runner.run = u < 1 ? .9 : 0;
+        runner.g.position.set(lerp(a[0], b[0], f), 0, lerp(a[1], b[1], f));
+        turn(runner, Math.atan2(b[0] - a[0], b[1] - a[1]), .3);
+        for (let k = 0; k < 3; k++) { const on = s >= k + 1 - .02; if (on && !baseOn[k]) { baseOn[k] = true; paintBases(); fxDust.emit(BP[k][0], .4, BP[k][1], 8, 2, 1, cDirt, .7); } }
+        if (Math.random() < .5) fxDust.emit(runner.g.position.x, .1, runner.g.position.z, 1, .8, .8, cDirt, .5);
+      }).then(() => { runner.run = 0; });
+      });
+      /* Vuruş sonrası atıcı topu izler */
+      pitcher.cp = () => Object.assign(pitchPose(1.2), { hw: .0 });
+    });
+  }
+
+  function out() {
+    const g = gen; waiting = false; shake = .2; cfov = 42;
+    swing(300).then(() => { if (g !== gen) return; dropBat(); tween(650, u => { B.slump = eOut(u); }); });
+    tween(190, u => ball.position.set(0, lerp(HOLD.y, 1.15, u), lerp(HOLD.z, 1.75, u)), eIn).then(() => {
+      if (g !== gen) return; shake = .3; fxDust.emit(0, 1, 1.9, 10, 2.5, 1, cDirt, .7);
+      umpire.cp = () => ({ hy: .8, lean: .3, lL: .4, lR: .4, kL: .8, kR: .8, aR: 2.9, eR: 1.7, aL: .3 });
+    });
+  }
+
+  function clear() {
+    gen++; tw.splice(0).forEach(a => a.res());
+    ball.visible = false; bs.visible = false; ring.visible = false; follow = false; waiting = false;
+    cheer = 0; shake = 0; PU = 0; cfov = 50; cpos.copy(BASE_POS);
+    fxDust.clear(); fxSpark.clear(); fxTrail.clear();
+    B.th = -1.2; B.tz = 1; B.yaw = PI / 2; B.tw = -.45; B.held = true; B.swung = false; B.slump = 0;
+    batter.g.visible = true; bat.visible = true; bat.position.set(-2, 2, .1);
+    fielders.forEach(f => { f.g.position.copy(f.home); f.g.rotation.y = f.face; f.run = 0; f.cp = null; });
+    umpire.cp = null; pitcher.cp = () => pitchPose(PU); runner.g.visible = false; runner.run = 0;
+    baseOn.fill(false); paintBases();
+  }
+
+  /* Tema ve takım renkleri */
+  let lastDark = null;
+  function applyTheme(b) {
+    themed.forEach(([m, v]) => m.color.set(css(v)));
+    paintBases();
+    batJerseys.forEach(m => m.color.set(css(b ? "--b" : "--a")));
+    fldJerseys.forEach(m => m.color.set(css(b ? "--a" : "--b")));
+    const bg = new THREE.Color(css("--bg")), dark = bg.r * .3 + bg.g * .59 + bg.b * .11 < .3;
+    if (dark !== lastDark) { drawSky(dark); lastDark = dark; } scene.fog.color.set(dark ? 0x1b3350 : 0xdcecf5);
+    hemi.intensity = dark ? .4 : .8; sun.intensity = dark ? .25 : .85; sun.color.set(dark ? 0xaec4ff : 0xfff2d8);
+    spots.forEach(s => s.intensity = dark ? 1.1 : 0); panels.forEach(p => p.material.color.set(dark ? 0xfff6d8 : 0xaab4ba));
+  }
+  let side = 0;
+  const setBat = b => { side = b; applyTheme(b); };
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(() => { applyTheme(side); drawBanner(); });
+  }
+  applyTheme(0); clear();
+
+  new ResizeObserver(() => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }).observe(host);
+
+  const _g = V3(0, 0, 0), _h = V3(0, 0, 0);
+  function batterStep(t) {
+    if (!batter.g.visible) return;
+    batter.g.rotation.y = B.yaw;
+    if (!B.held) return;
+    const th = B.th + (B.swung ? 0 : Math.sin(t * 3) * .06), dx = Math.cos(th), dz = -Math.sin(th), p = batter.g.position;
+    _g.set(p.x + dx * .65, 2.0 + (B.tz - .15) * .12, p.z + dz * .65);
+    bat.position.copy(_g); bat.rotation.set(0, th, B.tz);
+    batter.g.updateMatrixWorld(true);
+    ik(batter, batter.aR, batter.eR, _g, .38, .34);
+    _h.set(_g.x - dx * .1, _g.y - .08, _g.z - dz * .1); ik(batter, batter.aL, batter.eL, _h, .38, .34);
+  }
+
+  let last = performance.now(), fr = 0;
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (!host.offsetParent) return;
+    const now = performance.now(), dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now; fr++;
+    runTw(now);
+    rigs.forEach(r => {
+      let o;
+      if (r.run > .02) { r.ph += dt * (7 + 6 * r.run); o = runPose(r.ph, r.run); }
+      else if (r.cp) o = r.cp(t, dt);
+      else { const b = Math.sin(t * 1.7 + r.s) * .01; o = Object.assign({ aL: .08 + b * 2, aR: .08 - b * 2 }, r.base); o.hy = (r.base && r.base.hy || .98) + b; }
+      P(r, o);
+    });
+    batterStep(t);
+    cheer = Math.max(0, cheer - dt * .3);
+    if (cheer > .02 || fr % 4 === 0) crowdStep(t);
+    if (ball.visible) {
+      ball.rotation.x += dt * (waiting ? 1 : 22); ball.rotation.z += dt * (waiting ? .4 : 8);
+      bs.visible = true; bs.position.set(ball.position.x, .06, ball.position.z);
+      bs.scale.setScalar(Math.max(.35, 1 - ball.position.y / 14));
+      if (follow) fxTrail.emit(ball.position.x, ball.position.y, ball.position.z, 2, .3, 0, cTrail, .4);
+    }
+    ring.visible = waiting; if (waiting) { ring.position.copy(HOLD); ring.lookAt(camera.position); ring.scale.setScalar(1 + Math.sin(t * 5) * .12); }
+    fxDust.step(dt); fxSpark.step(dt); fxTrail.step(dt);
+    desired.copy(BASE_LOOK);
+    if (follow) desired.lerp(ball.position, .55); else if (waiting) desired.set(0, 1.8, -6);
+    camLook.lerp(desired, follow ? .08 : .05);
+    camPos.lerp(cpos, .035); shake = Math.max(0, shake - dt * 1.6);
+    camera.position.set(camPos.x + Math.sin(t * .4) * .5 + (Math.random() - .5) * shake, camPos.y + (Math.random() - .5) * shake, camPos.z);
+    if (Math.abs(camera.fov - cfov) > .05) { camera.fov = lerp(camera.fov, cfov, .05); camera.updateProjectionMatrix(); }
+    camera.lookAt(camLook);
+    renderer.render(scene, camera);
+  })();
+
+  return { setBat, clear, pitch, hit, out };
+})();
+
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const MAXP = 6;
+  const HIT = ["", "Tek", "İkili", "Üçlü", "Tam isabet"];
+  let cfg = null, S = null, deck = [], deckPos = 0, raf = 0, cur = null, muted = false, ac = null, quitTimer = 0;
+
+  const esc = s => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const zoneOf = r => r >= .75 ? 4 : r >= .5 ? 3 : r >= .25 ? 2 : 1;
+  const mk = () => ({ ok: 0, no: 0, time: 0, hr: 0, def: 0 });
+
+  /* Ses */
+  function tone(f, d, type, v, delay) {
+    if (muted) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(v || .12, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    pitch: () => tone(220, .12, "triangle", .1),
+    hit: n => [523, 659, 784, 1046].slice(0, n).forEach((f, i) => tone(f, .2, "triangle", .14, i * .08)),
+    out: () => { tone(160, .25, "sawtooth", .08); tone(110, .3, "sawtooth", .08, .15); }
+  };
+
+  /* Soru çekme: o[0] her zaman aranan cevaptır, seçenekler karıştırılır */
+  function nextQ() {
+    if (deckPos >= deck.length) { deck = shuffle(QUESTIONS.map((_, i) => i)); deckPos = 0; }
+    const q = QUESTIONS[deck[deckPos++]];
+    const opts = shuffle(q.o.map((text, i) => ({ text, ok: i === 0 })));
+    return { q, opts };
+  }
+
+  /* Oyun durumu */
+  function newGame() {
+    S = { score: [0, 0], inning: 1, half: 0, outs: 0, pitches: 0, phase: "ready", note: "", st: [mk(), mk()] };
+    deck = shuffle(QUESTIONS.map((_, i) => i)); deckPos = 0;
+  }
+  function show(id) { ["setup", "game", "end"].forEach(x => $(x).hidden = x !== id); window.scrollTo(0, 0); }
+  function clearField() {
+    cancelAnimationFrame(raf); cur = null;
+    Field3D.clear();
+  }
+
+  /* Skor tabelası */
+  function renderBoard() {
+    const bat = S.half;
+    $("nmA").textContent = cfg.names[0]; $("nmB").textContent = cfg.names[1];
+    $("scA").textContent = S.score[0]; $("scB").textContent = S.score[1];
+    $("teamA").classList.toggle("batting", bat === 0); $("teamB").classList.toggle("batting", bat === 1);
+    $("rlA").textContent = bat === 0 ? "Vurucu" : "Atıcı ve savunan";
+    $("rlB").textContent = bat === 1 ? "Vurucu" : "Atıcı ve savunan";
+    const extra = S.inning > cfg.innings;
+    $("innTxt").textContent = (extra ? "Uzatma " : S.inning + ". inning ") + (S.half === 0 ? "▲" : "▼");
+    const p = Math.min(S.pitches + (S.phase === "ready" ? 1 : 0), MAXP);
+    $("pitchTxt").textContent = "Atış " + p + "/" + MAXP + (extra ? "" : " · " + cfg.innings + " inning");
+    [...$("outs").children].forEach((d, i) => d.classList.toggle("on", i < S.outs));
+    Field3D.setBat(bat);
+  }
+
+  /* Hazır ekranı */
+  function renderReady() {
+    const b = S.half, p = 1 - b;
+    $("panel").innerHTML =
+      '<div class="eyebrow2">Sıradaki atış</div>' +
+      '<div class="big">' + esc(cfg.names[b]) + ' vuruyor</div>' +
+      '<div class="matchup">' +
+        '<div><i style="background:var(--' + (b ? "b" : "a") + ')"></i>' + esc(cfg.names[b]) + '<span>Vurucu</span></div>' +
+        '<div><i style="background:var(--' + (p ? "b" : "a") + ')"></i>' + esc(cfg.names[p]) + '<span>Atıcı · savunan</span></div>' +
+      '</div>' +
+      (S.note ? '<div class="note">' + S.note + '</div>' : "") +
+      '<p style="font-weight:700;color:var(--muted)">Vurucu hazır olunca atışı başlatın. Soru, top geldiğinde görünür.</p>' +
+      '<button class="btn primary" id="goBtn" type="button">Atış gelsin</button>';
+    $("goBtn").onclick = startPitch; $("goBtn").focus({ preventScroll: true });
+    $("live").textContent = cfg.names[b] + " vuruyor.";
+  }
+
+  /* Top animasyonları (3D sahne Field3D içinde) */
+  function pitchBall() { return Field3D.pitch(); }
+  function pop(html) {
+    $("pop").innerHTML = html;
+    $("pop").animate([
+      { opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.06)", offset: .25 },
+      { opacity: 1, transform: "scale(1)", offset: .7 }, { opacity: 0, transform: "scale(1)" }
+    ], { duration: 1700, easing: "ease-out" });
+  }
+
+  /* Atış ve soru */
+  function startPitch() {
+    if (!S || S.phase !== "ready") return;
+    S.phase = "pitching"; S.pitches++; S.note = "";
+    renderBoard(); clearField();
+    $("panel").innerHTML = '<div class="eyebrow2">Atış geliyor</div><div class="big">Hazır ol!</div>';
+    sfx.pitch();
+    pitchBall().then(() => { if (S && S.phase === "pitching") showQuestion(); });
+  }
+
+  function showQuestion() {
+    const { q, opts } = nextQ();
+    cur = { q, opts, t0: performance.now(), limit: cfg.secs * 1000, done: false, zone: 0 };
+    S.phase = "question";
+    $("panel").innerHTML =
+      '<div class="eyebrow2">' + esc(cfg.names[S.half]) + ' vuruyor</div>' +
+      '<div class="stem">' + (q.t === "d" ? "Hangisi doğru yazılmıştır?" : "Hangisinde yazım yanlışı vardır?") + '</div>' +
+      '<div class="timer" aria-hidden="true"><i id="tbar"></i></div>' +
+      '<div class="zones" aria-hidden="true"><div class="zone" data-z="1">Tek 1</div><div class="zone" data-z="2">İkili 2</div><div class="zone" data-z="3">Üçlü 3</div><div class="zone" data-z="4">Tam 4</div></div>' +
+      '<div class="options" id="opts">' + opts.map((o, i) =>
+        '<button class="opt" type="button" data-i="' + i + '"><span class="k">' + "ABCD"[i] + '</span><span>' + esc(o.text) + '</span><span class="mk"></span></button>').join("") + '</div>';
+    document.querySelectorAll("#opts .opt").forEach(btn => btn.onclick = () => answer(+btn.dataset.i));
+    $("live").textContent = "Soru geldi. " + cfg.secs + " saniyen var.";
+    tick();
+  }
+
+  function tick() {
+    if (!cur || cur.done) return;
+    const el = performance.now() - cur.t0, r = Math.max(0, 1 - el / cur.limit);
+    const bar = $("tbar");
+    if (bar) { bar.style.width = (r * 100) + "%"; bar.style.background = r < .25 ? "var(--bad)" : "var(--grass-2)"; }
+    const z = zoneOf(r);
+    if (z !== cur.zone) {
+      cur.zone = z;
+      document.querySelectorAll(".zone").forEach(n => n.classList.toggle("act", +n.dataset.z === z));
+    }
+    if (r <= 0) { answer(-1); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function endsHalf() { return S.outs >= 1 || S.pitches >= MAXP; }
+  function endsGame() { return endsHalf() && S.half === 1 && S.inning >= cfg.innings && S.score[0] !== S.score[1]; }
+
+  function answer(i) {
+    if (!cur || cur.done || !S || S.phase !== "question") return;
+    cur.done = true; cancelAnimationFrame(raf);
+    const el = performance.now() - cur.t0, r = Math.max(0, 1 - el / cur.limit);
+    const okIdx = cur.opts.findIndex(o => o.ok), timeout = i === -1;
+    const correct = i === okIdx && r > 0;
+    const b = S.half, p = 1 - b, btns = [...document.querySelectorAll("#opts .opt")];
+    btns.forEach((x, n) => {
+      x.disabled = true;
+      if (n === okIdx) { x.classList.add("right"); x.querySelector(".mk").textContent = "Doğru"; }
+      else if (n === i) { x.classList.add("wrong", "shake"); x.querySelector(".mk").textContent = "Yanlış"; }
+    });
+    let pts = 0, head, text;
+    if (correct) {
+      pts = zoneOf(r); S.score[b] += pts; S.st[b].ok++; S.st[b].time += el; if (pts === 4) S.st[b].hr++;
+      head = HIT[pts] + " +" + pts + " puan";
+      text = (el / 1000).toFixed(1).replace(".", ",") + " saniyede buldu. ";
+      sfx.hit(pts); showHit(pts);
+    } else {
+      S.outs++; S.score[p] += 1; S.st[b].no++; S.st[p].def++;
+      head = timeout ? "Süre doldu · Out" : "Yanlış · Out";
+      text = cur.opts[okIdx] && cfg.names[p] + " 1 savunma puanı kazandı. ";
+      sfx.out(); showOut(timeout);
+    }
+    S.phase = "result";
+    renderBoard();
+    const sc = $(b === 0 && correct || p === 0 && !correct ? "scA" : "scB");
+    sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
+    const res = document.createElement("div");
+    res.className = "result " + (correct ? "ok" : "no");
+    res.innerHTML = "<h3>" + esc(head) + "</h3><p>" + esc(text) + esc(cur.q.n || "") + "</p>";
+    $("panel").appendChild(res);
+    const btn = document.createElement("button");
+    btn.className = "btn primary"; btn.type = "button"; btn.disabled = true;
+    btn.textContent = endsGame() ? "Sonucu gör" : endsHalf() ? "Taraf değiştir" : "Sıradaki atış";
+    btn.onclick = advance;
+    $("panel").appendChild(btn);
+    setTimeout(() => { btn.disabled = false; btn.focus({ preventScroll: true }); }, 450);
+    $("live").textContent = head + ". Doğru cevap: " + cur.opts[okIdx].text;
+  }
+
+  function showHit(pts) {
+    Field3D.hit(pts);
+    pop(pts === 4 ? "Tam isabet!<small>Top tribüne gitti +4</small>" : HIT[pts] + "<small>+" + pts + " puan</small>");
+  }
+  function showOut(timeout) {
+    Field3D.out();
+    pop((timeout ? "Süre bitti" : "Out!") + "<small>Atıcı takım +1</small>");
+  }
+
+  /* Sıra değişimi */
+  function advance() {
+    if (!S || S.phase !== "result") return;
+    if (!endsHalf()) { S.phase = "ready"; clearField(); renderBoard(); renderReady(); return; }
+    const miss = S.outs >= 1, lead = miss ? "Topa vuramadı, sıra değişti. " : "Taraflar değişti. ";
+    if (S.half === 0) {
+      S.half = 1; S.note = lead + esc(cfg.names[1]) + " vuruyor.";
+    } else {
+      if (S.inning >= cfg.innings && S.score[0] !== S.score[1]) { finish(false); return; }
+      S.inning++; S.half = 0;
+      S.note = S.inning > cfg.innings ? "Berabere! Uzatma inningi başlıyor. " + esc(cfg.names[0]) + " vuruyor." : lead + S.inning + ". inning başladı. " + esc(cfg.names[0]) + " vuruyor.";
+    }
+    S.outs = 0; S.pitches = 0; S.phase = "ready";
+    clearField(); renderBoard(); renderReady();
+  }
+
+  /* Final */
+  function finish(quit) {
+    S.phase = "over"; clearField();
+    const tie = S.score[0] === S.score[1], w = tie ? -1 : S.score[0] > S.score[1] ? 0 : 1;
+    $("endEyebrow").textContent = quit ? "Oyun erken bitirildi" : "Maç bitti";
+    $("endTitle").textContent = tie ? "Berabere!" : cfg.names[w] + " kazandı!";
+    $("finalCards").innerHTML = [0, 1].map(t => {
+      const st = S.st[t], avg = st.ok ? (st.time / st.ok / 1000).toFixed(1).replace(".", ",") + " sn" : "–";
+      return '<div class="fc ' + (t === w ? "win" : "") + '" data-side="' + (t ? "b" : "a") + '"><div class="nm">' + esc(cfg.names[t]) + '</div><div class="sc">' + S.score[t] + '</div><dl>' +
+        '<dt>Doğru cevap</dt><dd>' + st.ok + '</dd><dt>Yanlış ya da süresi dolan</dt><dd>' + st.no + '</dd>' +
+        '<dt>Ortalama cevap süresi</dt><dd>' + avg + '</dd><dt>Tam isabet</dt><dd>' + st.hr + '</dd><dt>Savunma puanı</dt><dd>' + st.def + '</dd></dl></div>';
+    }).join("");
+    show("end");
+    if (!tie) { confetti(); sfx.hit(4); }
+    $("live").textContent = $("endTitle").textContent;
+  }
+  function confetti() {
+    const c = $("confetti"), cols = ["var(--a)", "var(--b)", "var(--accent)", "var(--good)"];
+    c.innerHTML = "";
+    for (let i = 0; i < 46; i++) {
+      const s = document.createElement("i");
+      s.style.left = Math.random() * 100 + "%"; s.style.background = cols[i % 4];
+      s.style.animationDuration = (2 + Math.random() * 2.2) + "s"; s.style.animationDelay = (Math.random() * .8) + "s";
+      c.appendChild(s);
+    }
+  }
+
+  /* Başlatma */
+  function startGame() {
+    newGame(); show("game"); clearField(); renderBoard(); renderReady();
+  }
+  $("startBtn").onclick = () => {
+    let a = $("nameA").value.trim() || "1. Takım", b = $("nameB").value.trim() || "2. Takım";
+    if (a.toLowerCase() === b.toLowerCase()) b += " 2";
+    cfg = { names: [a, b], innings: +$("innings").value, secs: +$("secs").value };
+    startGame();
+  };
+  $("againBtn").onclick = startGame;
+  $("menuBtn").onclick = () => { clearField(); show("setup"); };
+  $("muteBtn").onclick = () => { muted = !muted; $("muteBtn").textContent = "Ses: " + (muted ? "kapalı" : "açık"); };
+  $("quitBtn").onclick = () => {
+    const b = $("quitBtn");
+    if (b.dataset.sure) { clearTimeout(quitTimer); delete b.dataset.sure; b.textContent = "Oyunu bitir"; finish(true); return; }
+    b.dataset.sure = "1"; b.textContent = "Emin misin? Tekrar bas";
+    quitTimer = setTimeout(() => { delete b.dataset.sure; b.textContent = "Oyunu bitir"; }, 3500);
+  };
+  document.addEventListener("keydown", e => {
+    if (!S || S.phase !== "question" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase(); let i = -1;
+    if (k.length === 1 && "abcd".includes(k)) i = "abcd".indexOf(k);
+    else if (k.length === 1 && "1234".includes(k)) i = +k - 1;
+    if (i >= 0) { e.preventDefault(); answer(i); }
+  });
+})();
+</script>
+
+
+</body>
+</html>
